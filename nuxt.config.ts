@@ -86,6 +86,14 @@ export default defineNuxtConfig({
     preset: 'static',
   },
 
+  hooks: {
+    // With ssr: false, "/" and "/index.html" both prerender to index.html in parallel; the race
+    // left a longer write's tail after </html> in production. Keep only "/index.html".
+    'prerender:routes'({ routes }) {
+      routes.delete('/')
+    },
+  },
+
   devServer: {
     port: 3000,
   },
