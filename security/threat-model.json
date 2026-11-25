@@ -883,6 +883,150 @@
               "threats": [],
               "hasOpenThreats": false
             }
+          },
+          {
+            "position": {
+              "x": 940,
+              "y": 560
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Factorial"
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "id": "1accf653-6ee3-4379-86e5-83cd734c1602",
+            "zIndex": 9,
+            "data": {
+              "type": "tm.Actor",
+              "name": "Factorial",
+              "description": "HR platform (api.factorialhr.com). OAuth 2.0 + PKCE user token via a client self-registered through Factorial's Dynamic Client Registration (no admin app). Scopes: employees, time_off. Progethod reads the week's leaves and creates one-day remote leaves (WFH, Telelavoro, Fuori sede).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "providesAuthentication": false,
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "e3d3b355-cd52-46b3-9871-6406c4bd09f9",
+                  "title": "Off-label OAuth client revoked",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Denial of service",
+                  "description": "The client was registered through the DCR endpoint meant for MCP clients; Factorial may restrict or revoke such clients and only accepted the localhost redirect URI.",
+                  "mitigation": "Login failures surface as KO in the UI; fallback options (admin OAuth app, extension session) documented in docs/factorial.md.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 15,
+                  "score": ""
+                },
+                {
+                  "id": "c5700a70-398b-41a4-960a-cefb6f78a5b6",
+                  "title": "Factorial tokens stolen from localStorage",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "Access and refresh tokens are persisted with the other integration tokens; an XSS could exfiltrate them and act as the user on Factorial.",
+                  "mitigation": "Tokens are user-scoped (limited to the employee's own permissions and the employees/time_off scopes); no v-html with dynamic values. Open: no CSP.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 16,
+                  "score": ""
+                },
+                {
+                  "id": "68cb04ed-a862-4e0c-af3e-8de9ce73df49",
+                  "title": "Client secret exposure",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "The DCR client secret allows token exchange for this client.",
+                  "mitigation": "Secret lives only in the Pages Functions env (FACTORIAL_CLIENT_SECRET); the SPA only knows the client id; PKCE binds codes to the browser that started the flow.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 17,
+                  "score": ""
+                },
+                {
+                  "id": "be131930-85b7-4192-a873-8c7858ba9bf7",
+                  "title": "Proxy used as open relay to Factorial",
+                  "status": "Mitigated",
+                  "severity": "Low",
+                  "type": "Elevation of privilege",
+                  "description": "factorial-me forwards a caller-supplied bearer token to Factorial.",
+                  "mitigation": "Fixed upstream URL and method (no caller-controlled path or body), so it can only read the token owner's own credential record. It does not require the Wethod session, so the check works before Wethod login.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 18,
+                  "score": ""
+                },
+                {
+                  "id": "dc2a3382-6671-44fd-a806-4436d4bb8c77",
+                  "title": "Irreversible or duplicate leave created",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Progethod creates Factorial leaves the employee cannot delete; a wrong type, a double submit or a forged request through the proxy would leave a record only HR can remove.",
+                  "mitigation": "factorial-leaves only accepts the remote leave type allowlist, validates the date, refuses days that already have a non-rejected leave (409), and the UI requires an explicit type choice plus a confirm button.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 19,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 18,
+            "connector": "smooth",
+            "id": "b3251293-f8c9-4f08-950c-c18414e12542",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Factorial OAuth + API"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "384f6f89-7653-4bcf-91fe-d8ea53ddfd24"
+            },
+            "target": {
+              "cell": "1accf653-6ee3-4379-86e5-83cd734c1602"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Factorial OAuth token exchange + API (HTTPS)",
+              "description": "Code/refresh exchange with client secret (Basic auth) and bearer-token calls to the public API.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "HTTPS",
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "threats": [],
+              "hasOpenThreats": false
+            }
           }
         ]
       }

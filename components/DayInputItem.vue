@@ -7,6 +7,10 @@
       <LocationInput v-model="location" variant="text" @update:model-value="handleLocationChange" />
 
       <div class="flex items-center gap-2 ml-auto">
+        <template v-if="isWorkingDay">
+          <FactorialCheckIn :day="dayId" />
+          <div class="w-px h-6 bg-stroke" aria-hidden="true" />
+        </template>
         <DayStatBadge :label="$t('total')" :value="formattedTotalHours" />
         <DayStatBadge
           v-if="holidayName"
@@ -149,6 +153,7 @@ const entryRefs = ref<Record<number, any>>({})
 const isJiraConfigured = computed(() => userStore.isJiraConfigured)
 const isGitlabConfigured = computed(() => userStore.isGitlabConfigured)
 const dayId = computed(() => formatDate(props.day, 'yyyy-MM-dd'))
+const isWorkingDay = computed(() => ![0, 6].includes(props.day.getDay()) && !props.holidayName)
 const entries = computed(() => entriesStore.entries.filter(entry => entry.day === dayId.value))
 const headerClass = computed(() => entries.value.length || props.leaveEntries?.length ? 'entries-th' : 'entries-th-muted')
 const disableSubmission = computed(() => entries.value.every(entry => entry.synced))

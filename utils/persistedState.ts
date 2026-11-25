@@ -6,6 +6,7 @@ export type PersistedState = {
     hasAuthorizedGCal?: boolean
     jira?: Record<string, unknown>
     gitlab?: Record<string, unknown>
+    factorial?: Record<string, unknown>
   }
   projects?: {
     projects?: unknown[]
@@ -29,6 +30,7 @@ export type PersistedState = {
     highContrast?: boolean
     durationRoundingMinutes?: number
     weekLayout?: string
+    factorialCheckInTypeId?: string
   }
 }
 
@@ -70,6 +72,7 @@ export function hydrateFromPersistedData(data: PersistedState, options: { replac
     if (data.user.hasAuthorizedGCal) { userStore.hasAuthorizedGCal = true }
     if (data.user.jira) { userStore.jira = data.user.jira as any }
     if (data.user.gitlab) { userStore.gitlab = data.user.gitlab as any }
+    if (data.user.factorial) { userStore.factorial = data.user.factorial as any }
   }
 
   if (replaceCollections || data.projects) {
@@ -107,6 +110,9 @@ export function hydrateFromPersistedData(data: PersistedState, options: { replac
     }
     if (data.preferences.weekLayout) {
       preferencesStore.setWeekLayout(data.preferences.weekLayout as any)
+    }
+    if (data.preferences.factorialCheckInTypeId) {
+      preferencesStore.setFactorialCheckInTypeId(data.preferences.factorialCheckInTypeId)
     }
   }
 }
