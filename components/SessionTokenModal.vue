@@ -23,31 +23,19 @@
       >
       <Alert v-if="error" level="error" :message="error" />
       <div class="flex items-center gap-3">
-        <button
-          type="button"
-          class="flex-1 px-4 py-2.5 rounded-lg border border-stroke bg-card text-sm font-medium text-ink hover:bg-card-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          @click="close"
-        >
+        <AppButton variant="secondary" class="flex-1" @click="close">
           {{ $t('calendar_page.cancel') }}
-        </button>
-        <button
-          type="submit"
-          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          :class="canApply
-            ? 'bg-accent text-ink-inverse hover:bg-accent-hover'
-            : 'bg-card-hover text-ink-disabled cursor-not-allowed'"
-          :disabled="!canApply"
-        >
-          <IconLoader v-if="loading" :size="16" class="animate-spin" />
+        </AppButton>
+        <AppButton type="submit" class="flex-1" :disabled="!canApply" :loading="loading">
           {{ $t('session_token.apply') }}
-        </button>
+        </AppButton>
       </div>
     </form>
   </Modal>
 </template>
 
 <script setup lang="ts">
-import { IconKey, IconLoader } from '@tabler/icons-vue'
+import { IconKey } from '@tabler/icons-vue'
 
 const props = defineProps<{ modelValue: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()

@@ -10,7 +10,7 @@
     :title="title"
     @click="clickable ? $emit('click') : undefined"
   >
-    <span class="day-stat-label">{{ label }}</span>
+    <span v-if="label" class="day-stat-label">{{ label }}</span>
     <span class="day-stat-value" :class="compactValue ? 'day-stat-value--compact' : ''">{{ value }}</span>
   </component>
 </template>
@@ -19,7 +19,7 @@
 export type DayStatVariant = 'default' | 'success' | 'warning' | 'vacation' | 'holiday' | 'accent'
 
 const props = withDefaults(defineProps<{
-  label: string
+  label?: string
   value: string
   variant?: DayStatVariant
   clickable?: boolean
