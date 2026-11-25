@@ -61,6 +61,7 @@ export default defineNuxtPlugin(() => {
         hasAuthorizedGCal: userStore.hasAuthorizedGCal,
         jira: userStore.jira,
         gitlab: userStore.gitlab,
+        factorial: userStore.factorial,
       },
       projects: {
         updatedAt: projectsStore.updatedAt,
@@ -87,6 +88,7 @@ export default defineNuxtPlugin(() => {
         highContrast: preferencesStore.highContrast,
         durationRoundingMinutes: preferencesStore.durationRoundingMinutes,
         weekLayout: preferencesStore.weekLayout,
+        factorialCheckInTypeId: preferencesStore.factorialCheckInTypeId,
       },
     }
 

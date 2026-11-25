@@ -25,6 +25,8 @@ interface GitlabAuth {
   tokenExpiration: string | null
 }
 
+type FactorialAuth = GitlabAuth
+
 export const useUserStore = defineStore('user', {
   state: () => ({
     authToken: null as string | null,
@@ -50,6 +52,11 @@ export const useUserStore = defineStore('user', {
       refreshToken: null,
       tokenExpiration: null,
     } as GitlabAuth,
+    factorial: {
+      accessToken: null,
+      refreshToken: null,
+      tokenExpiration: null,
+    } as FactorialAuth,
     profilePicUrl: null as string | null,
   }),
 
@@ -80,6 +87,11 @@ export const useUserStore = defineStore('user', {
     isGitlabRefreshable: (state) => !!state.gitlab.refreshToken,
     gitlabAccessToken: (state) => state.gitlab.accessToken,
     gitlabRefreshToken: (state) => state.gitlab.refreshToken,
+    isFactorialTokenValid: (state) =>
+      !!state.factorial?.accessToken &&
+      !!state.factorial.tokenExpiration &&
+      isAfter(parseISO(state.factorial.tokenExpiration), new Date()),
+    isFactorialRefreshable: (state) => !!state.factorial?.refreshToken,
   },
 
   actions: {
@@ -129,6 +141,20 @@ export const useUserStore = defineStore('user', {
     },
     clearGitlabAuth() {
       this.gitlab = { accessToken: null, refreshToken: null, tokenExpiration: null }
+    },
+    setFactorialAuth({ accessToken, refreshToken, expiresIn }: {
+      accessToken: string
+      refreshToken?: string | null
+      expiresIn: number
+    }) {
+      this.factorial = {
+        accessToken,
+        refreshToken: refreshToken || this.factorial?.refreshToken || null,
+        tokenExpiration: addSeconds(new Date(), expiresIn).toISOString(),
+      }
+    },
+    clearFactorialAuth() {
+      this.factorial = { accessToken: null, refreshToken: null, tokenExpiration: null }
     },
     setProfilePicUrl(url: string | null) {
       this.profilePicUrl = url

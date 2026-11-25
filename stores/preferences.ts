@@ -5,6 +5,11 @@ import {
   type WeekLayoutKey,
 } from '~/components/ab-week-layouts/types'
 
+import {
+  DEFAULT_FACTORIAL_REMOTE_LEAVE_TYPE_ID,
+  isFactorialRemoteLeaveTypeId,
+} from '~/shared/factorialRemoteLeaveTypes'
+
 /** Allowed duration rounding quanta (minutes) for imported activities; 0 = no rounding. */
 export const DURATION_ROUNDING_OPTIONS = [0, 15, 30] as const
 export type DurationRoundingMinutes = typeof DURATION_ROUNDING_OPTIONS[number]
@@ -20,6 +25,7 @@ export const usePreferencesStore = defineStore('preferences', {
     theme: 'auto' as 'auto' | 'light' | 'dark',
     highContrast: false,
     durationRoundingMinutes: 15 as DurationRoundingMinutes,
+    factorialCheckInTypeId: DEFAULT_FACTORIAL_REMOTE_LEAVE_TYPE_ID as string,
     // A/B week layouts — temporary; remove with components/ab-week-layouts/
     weekLayout: DEFAULT_WEEK_LAYOUT as WeekLayoutKey,
   }),
@@ -44,6 +50,10 @@ export const usePreferencesStore = defineStore('preferences', {
     setDurationRoundingMinutes(value: DurationRoundingMinutes) {
       if (!isDurationRoundingMinutes(value)) { return }
       this.durationRoundingMinutes = value
+    },
+    setFactorialCheckInTypeId(value: string) {
+      if (!isFactorialRemoteLeaveTypeId(value)) { return }
+      this.factorialCheckInTypeId = value
     },
     setWeekLayout(value: WeekLayoutKey) {
       if (!isWeekLayoutKey(value)) { return }

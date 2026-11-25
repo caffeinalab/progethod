@@ -103,6 +103,9 @@
                     <IconTestPipe :size="20" :stroke-width="1.5" />
                     <span class="ml-2">{{ $t('diagnostic.run') }}</span>
                   </li>
+                  <li v-if="isFactorialConfigured()">
+                    <FactorialConnectionCheck />
+                  </li>
                 </ul>
               </Transition>
             </div>
@@ -156,21 +159,20 @@
                   </li>
                   <li class="border-t border-stroke-muted my-2" />
                   <li class="py-2">
-                    <span class="text-xs font-semibold text-ink-faint uppercase tracking-wider">{{ $t('duration_rounding_label') }}</span>
-                    <div class="grid grid-cols-3 gap-1 mt-1.5">
-                      <button
-                        v-for="option in durationRoundingOptions"
-                        :key="option.value"
-                        type="button"
-                        class="flex items-center justify-center py-1.5 text-xs rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                        :class="preferencesStore.durationRoundingMinutes === option.value
-                          ? 'bg-accent text-ink-inverse font-semibold'
-                          : 'text-ink-muted hover:text-ink-secondary hover:bg-card-hover'"
-                        @click.stop="preferencesStore.setDurationRoundingMinutes(option.value)"
-                      >
-                        {{ option.label }}
-                      </button>
-                    </div>
+                    <MenuSegmentedPicker
+                      :label="$t('duration_rounding_label')"
+                      :model-value="preferencesStore.durationRoundingMinutes"
+                      :options="durationRoundingOptions"
+                      @update:model-value="preferencesStore.setDurationRoundingMinutes"
+                    />
+                  </li>
+                  <li v-if="isFactorialConfigured()" class="py-2">
+                    <MenuSegmentedPicker
+                      :label="$t('factorial.default_type_label')"
+                      :model-value="preferencesStore.factorialCheckInTypeId"
+                      :options="checkInTypeOptions"
+                      @update:model-value="preferencesStore.setFactorialCheckInTypeId"
+                    />
                   </li>
                   <!-- A/B week layouts — temporary; remove with components/ab-week-layouts/ -->
                   <li class="py-2">
@@ -343,23 +345,25 @@
               <span>{{ $t('diagnostic.run') }}</span>
             </button>
           </li>
+          <li v-if="isFactorialConfigured()">
+            <FactorialConnectionCheck />
+          </li>
           <li class="border-t border-stroke-muted my-2" />
           <li class="py-2">
-            <span class="text-xs font-semibold text-ink-faint uppercase tracking-wider">{{ $t('duration_rounding_label') }}</span>
-            <div class="grid grid-cols-3 gap-1 mt-1.5">
-              <button
-                v-for="option in durationRoundingOptions"
-                :key="option.value"
-                type="button"
-                class="flex items-center justify-center py-1.5 text-xs rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                :class="preferencesStore.durationRoundingMinutes === option.value
-                  ? 'bg-accent text-ink-inverse font-semibold'
-                  : 'text-ink-muted hover:text-ink-secondary hover:bg-card-hover'"
-                @click.stop="preferencesStore.setDurationRoundingMinutes(option.value)"
-              >
-                {{ option.label }}
-              </button>
-            </div>
+            <MenuSegmentedPicker
+              :label="$t('duration_rounding_label')"
+              :model-value="preferencesStore.durationRoundingMinutes"
+              :options="durationRoundingOptions"
+              @update:model-value="preferencesStore.setDurationRoundingMinutes"
+            />
+          </li>
+          <li v-if="isFactorialConfigured()" class="py-2">
+            <MenuSegmentedPicker
+              :label="$t('factorial.default_type_label')"
+              :model-value="preferencesStore.factorialCheckInTypeId"
+              :options="checkInTypeOptions"
+              @update:model-value="preferencesStore.setFactorialCheckInTypeId"
+            />
           </li>
           <!-- A/B week layouts — temporary; remove with components/ab-week-layouts/ -->
           <li class="py-2">
@@ -469,6 +473,8 @@ import { copyToClipboard } from '~/utils/clipboard'
 import { updateApiData } from '~/utils/updateApiData'
 import { WEEK_LAYOUT_KEYS, type WeekLayoutKey } from '~/components/ab-week-layouts/types'
 import { DURATION_ROUNDING_OPTIONS } from '~/stores/preferences'
+import { FACTORIAL_REMOTE_LEAVE_TYPES } from '~/shared/factorialRemoteLeaveTypes'
+import { isFactorialConfigured } from '~/utils/factorial'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -578,6 +584,7 @@ const weekLayoutOptions = computed(() =>
   })),
 )
 
+const checkInTypeOptions = FACTORIAL_REMOTE_LEAVE_TYPES.map(leaveType => ({ value: leaveType.id, label: leaveType.name }))
 const durationRoundingOptions = computed(() =>
   DURATION_ROUNDING_OPTIONS.map(minutes => ({
     value: minutes,

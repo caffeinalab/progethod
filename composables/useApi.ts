@@ -36,8 +36,8 @@ export function useApi() {
     })
   }
 
-  function $post<T = unknown>(url: string, body?: unknown): Promise<T> {
-    return request<T>('POST', url, { body })
+  function $post<T = unknown>(url: string, body?: unknown, options?: { headers?: Record<string, string> }): Promise<T> {
+    return request<T>('POST', url, { body, headers: options?.headers })
   }
 
   function $put<T = unknown>(url: string, body?: unknown): Promise<T> {
@@ -55,7 +55,7 @@ export function useApi() {
   return { $get, $post, $put, $patch, $delete }
 }
 
-const EXTERNAL_AUTH_PATHS = ['jira-token', 'jira-activity', 'gitlab-token', 'gitlab-activity']
+const EXTERNAL_AUTH_PATHS = ['jira-token', 'jira-activity', 'gitlab-token', 'gitlab-activity', 'factorial-token', 'factorial-me', 'factorial-leaves']
 
 function isExternalAuthRequest(url: string): boolean {
   return EXTERNAL_AUTH_PATHS.some(path => url.includes(path))

@@ -78,6 +78,7 @@ export default defineNuxtConfig({
       gCalClientId: process.env.GCAL_CLIENT_ID || '',
       jiraClientId: process.env.JIRA_CLIENT_ID || '',
       gitlabClientId: process.env.GITLAB_CLIENT_ID || '',
+      factorialClientId: process.env.FACTORIAL_CLIENT_ID || '',
     },
   },
 
