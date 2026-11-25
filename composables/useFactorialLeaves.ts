@@ -2,6 +2,7 @@ import { eachDayOfInterval, format as formatDate, parseISO } from 'date-fns'
 import {
   FactorialNotConnectedError,
   getFactorialLeaves,
+  isFactorialConfigured,
   isFactorialConnected,
   type FactorialLeave,
 } from '~/utils/factorial'
@@ -33,6 +34,7 @@ function groupByDate(leaves: FactorialLeave[], from: string, to: string): Record
 async function loadRange(from: string, to: string, { interactive = false } = {}) {
   const requestId = ++latestRequestId
   loadedRange.value = { from, to }
+  if (!isFactorialConfigured()) { return }
   if (!interactive && !isFactorialConnected()) {
     status.value = 'disconnected'
     leavesByDate.value = {}

@@ -7,7 +7,7 @@
       <LocationInput v-model="location" variant="text" @update:model-value="handleLocationChange" />
 
       <div class="flex items-center gap-2 ml-auto">
-        <template v-if="isWorkingDay">
+        <template v-if="isWorkingDay && isFactorialConfigured()">
           <FactorialCheckIn :day="dayId" />
           <div class="w-px h-6 bg-stroke" aria-hidden="true" />
         </template>
@@ -118,6 +118,7 @@ import { prepareForSubmission } from '~/utils/timesheetMapper'
 import { getEvents, mapEventsToTimesheetEntries } from '~/utils/gCal'
 import { connectJira } from '~/utils/jira'
 import { connectGitlab, prefetchGitlabActivity } from '~/utils/gitlab'
+import { isFactorialConfigured } from '~/utils/factorial'
 import { TranslatableError } from '~/utils/localizableErrors'
 import type { DayLeaveEntry } from '~/utils/plannings'
 

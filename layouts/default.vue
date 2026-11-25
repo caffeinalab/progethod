@@ -103,7 +103,7 @@
                     <IconTestPipe :size="20" :stroke-width="1.5" />
                     <span class="ml-2">{{ $t('diagnostic.run') }}</span>
                   </li>
-                  <li>
+                  <li v-if="isFactorialConfigured()">
                     <FactorialConnectionCheck />
                   </li>
                 </ul>
@@ -166,7 +166,7 @@
                       @update:model-value="preferencesStore.setDurationRoundingMinutes"
                     />
                   </li>
-                  <li class="py-2">
+                  <li v-if="isFactorialConfigured()" class="py-2">
                     <MenuSegmentedPicker
                       :label="$t('factorial.default_type_label')"
                       :model-value="preferencesStore.factorialCheckInTypeId"
@@ -345,7 +345,7 @@
               <span>{{ $t('diagnostic.run') }}</span>
             </button>
           </li>
-          <li>
+          <li v-if="isFactorialConfigured()">
             <FactorialConnectionCheck />
           </li>
           <li class="border-t border-stroke-muted my-2" />
@@ -357,7 +357,7 @@
               @update:model-value="preferencesStore.setDurationRoundingMinutes"
             />
           </li>
-          <li class="py-2">
+          <li v-if="isFactorialConfigured()" class="py-2">
             <MenuSegmentedPicker
               :label="$t('factorial.default_type_label')"
               :model-value="preferencesStore.factorialCheckInTypeId"
@@ -474,6 +474,7 @@ import { updateApiData } from '~/utils/updateApiData'
 import { WEEK_LAYOUT_KEYS, type WeekLayoutKey } from '~/components/ab-week-layouts/types'
 import { DURATION_ROUNDING_OPTIONS } from '~/stores/preferences'
 import { FACTORIAL_REMOTE_LEAVE_TYPES } from '~/shared/factorialRemoteLeaveTypes'
+import { isFactorialConfigured } from '~/utils/factorial'
 
 const { t } = useI18n()
 const route = useRoute()

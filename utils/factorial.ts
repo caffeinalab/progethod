@@ -61,6 +61,11 @@ function errorStatus(error: any): number | undefined {
   return error?.status ?? error?.response?.status
 }
 
+// Factorial is opt-in per environment: without a registered client id the UI stays hidden.
+export function isFactorialConfigured(): boolean {
+  return !!useRuntimeConfig().public.factorialClientId
+}
+
 export function isFactorialConnected(): boolean {
   const config = getFactorialConfig()
   return config.isTokenValid() || config.isRefreshable()
