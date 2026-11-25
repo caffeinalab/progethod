@@ -1,6 +1,6 @@
 {
   "name": "progethod",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -37,6 +37,6 @@
     "wrangler": "^4.167.0"
   },
   "volta": {
-    "node": "22.16.0"
+    "node": "26.13.1"
   }
 }
