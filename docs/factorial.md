@@ -53,7 +53,8 @@ A created WFH leave came back with `permissions.delete: false`: the employee may
 ## Progethod login (current)
 
 - Client self-registered on 2026-11-24 via Dynamic Client Registration: `POST https://mcp.factorialhr.com/oauth/register` (`client_name: Progethod`, scopes `employees time_off`, `client_secret_basic`, secret does not expire). Credentials in `.env` as `FACTORIAL_CLIENT_ID` / `FACTORIAL_CLIENT_SECRET`.
-- Only `http://localhost:3000/factorial-callback.html` was accepted as redirect URI; `https://progethod.caffeina.io/...` was dropped.
+- Only `http://localhost:3000/factorial-callback.html` was accepted as redirect URI; `https://progethod.caffeina.io/...` (not deployed yet, 404) was dropped from the same request.
+- 2026-11-25 test: a registration with only `https://caffeina.com/` (returns 200) kept it, so DCR accepts public https redirect URIs. Still unknown whether the earlier drop was due to the 404 or to mixing localhost and https in one request. That test client is unused.
 - Authorize `https://api.factorialhr.com/oauth/authorize`, token `https://api.factorialhr.com/oauth/token` (endpoints advertised by `https://mcp.factorialhr.com/.well-known/oauth-authorization-server`).
 - Verified 2026-11-24: login + `api_public/credentials` return the user's profile (OK) with a DCR user token.
 - Connection check: status menu → "Verifica Factorial" → `GET /api/factorial-me` → public `GET /api/2026-10-01/resources/api_public/credentials` (current user: `employee_id`, `full_name`).
