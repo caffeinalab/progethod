@@ -1,6 +1,6 @@
 import { watch } from 'vue'
 import { differenceInDays, parse } from 'date-fns'
-import { hydrateFromPersistedData, isPersistSuppressed } from '~/utils/persistedState'
+import { hydrateFromPersistedData, isPersistSuppressed, type PersistedState } from '~/utils/persistedState'
 
 function migratePillsToPresets() {
   try {
@@ -95,7 +95,26 @@ export default defineNuxtPlugin(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   }
 
+  // Every save writes the whole blob from this tab's memory, so a tab that missed another tab's
+  // change would revert it on its next save. Only changed slices are applied, so untouched
+  // collections are not reassigned (that would re-trigger the sync PUT for nothing).
+  function applyOtherTabChange(event: StorageEvent) {
+    if (event.storageArea !== window.localStorage || event.key !== STORAGE_KEY || !event.newValue) { return }
+    try {
+      const incoming = JSON.parse(event.newValue) as PersistedState
+      const previous = (event.oldValue ? JSON.parse(event.oldValue) : {}) as PersistedState
+      const changed: PersistedState = {}
+      for (const slice of Object.keys(incoming) as Array<keyof PersistedState>) {
+        if (JSON.stringify(incoming[slice]) !== JSON.stringify(previous[slice])) {
+          Object.assign(changed, { [slice]: incoming[slice] })
+        }
+      }
+      hydrateFromPersistedData(changed)
+    } catch { /* empty */ }
+  }
+
   loadFromStorage()
+  window.addEventListener('storage', applyOtherTabChange)
 
   watch(
     () => [
