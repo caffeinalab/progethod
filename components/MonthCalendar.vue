@@ -231,8 +231,12 @@ function close() {
   open.value = false
 }
 
+function hasWeekendHours(cell) {
+  return cell.isWeekend && cell.tracked > 0
+}
+
 function isClickable(cell) {
-  return cell.dayNumber && !cell.isWeekend && !cell.isHoliday
+  return cell.dayNumber && !cell.isHoliday && (!cell.isWeekend || hasWeekendHours(cell))
 }
 
 function onCellClick(cell) {
@@ -251,7 +255,7 @@ function trackedColorClasses(tracked) {
 
 function cellClasses(cell) {
   if (!cell.dayNumber) return ''
-  if (cell.isWeekend || cell.isHoliday) return 'text-ink-disabled'
+  if (cell.isHoliday || (cell.isWeekend && !hasWeekendHours(cell))) return 'text-ink-disabled'
   if (cell.isFuture) return 'text-ink-faint bg-card-dim'
   if (cell.isToday) {
     return trackedColorClasses(cell.tracked) + ' ring-2 ring-focus-ring ring-offset-1 ring-offset-card'
@@ -260,8 +264,9 @@ function cellClasses(cell) {
 }
 
 function cellTitle(cell) {
-  if (!cell.dayNumber || cell.isWeekend) return ''
+  if (!cell.dayNumber) return ''
   if (cell.isHoliday) return cell.holidayName
+  if (cell.isWeekend && !hasWeekendHours(cell)) return ''
   if (cell.tracked === null || cell.tracked === undefined) return $t('month_calendar.no_data')
   return `${cell.tracked}h`
 }
