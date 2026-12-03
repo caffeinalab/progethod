@@ -61,6 +61,10 @@ function errorStatus(error: any): number | undefined {
   return error?.status ?? error?.response?.status
 }
 
+function isRejectedGrant(error: any): boolean {
+  return [400, 401].includes(errorStatus(error) ?? 0)
+}
+
 // Factorial is opt-in per environment: without a registered client id the UI stays hidden.
 export function isFactorialConfigured(): boolean {
   return !!useRuntimeConfig().public.factorialClientId
@@ -84,8 +88,18 @@ async function withFactorialAuth<T>(request: (headers: Record<string, string>) =
     await ensureOAuth(config)
   } else if (!config.isTokenValid()) {
     if (!config.isRefreshable()) { throw new FactorialNotConnectedError() }
-    try { await refreshOAuthToken(config) }
-    catch { config.clearAuth(); throw new FactorialNotConnectedError() }
+    try {
+      await refreshOAuthToken(config)
+    } catch (error) {
+      // Only a rejected grant ends the login: a network or server hiccup must not wipe the refresh token.
+      if (!isRejectedGrant(error)) {
+        console.warn('[factorial] silent token refresh failed, keeping the login', errorStatus(error) ?? 'network')
+        throw error
+      }
+      console.warn('[factorial] refresh token rejected, login required')
+      config.clearAuth()
+      throw new FactorialNotConnectedError()
+    }
   }
 
   try {
