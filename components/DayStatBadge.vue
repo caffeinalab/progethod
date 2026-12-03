@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-export type DayStatVariant = 'default' | 'success' | 'warning' | 'vacation' | 'holiday' | 'accent'
+export type DayStatVariant = 'default' | 'success' | 'warning' | 'vacation' | 'holiday' | 'accent' | 'danger'
 
 const props = withDefaults(defineProps<{
   label?: string
@@ -42,6 +42,7 @@ const variantClass = computed(() => {
     case 'vacation': return 'day-stat-box--vacation'
     case 'holiday': return 'day-stat-box--holiday'
     case 'accent': return 'day-stat-box--accent'
+    case 'danger': return 'day-stat-box--danger'
     default: return ''
   }
 })
@@ -60,6 +61,7 @@ const variantClass = computed(() => {
 .day-stat-box--vacation { border-color: var(--color-vacation); }
 .day-stat-box--holiday { border-color: var(--color-success); }
 .day-stat-box--accent { border-color: var(--color-accent); }
+.day-stat-box--danger { border-color: var(--color-danger); }
 .day-stat-label { @apply text-ink-secondary text-xs font-medium; }
 .day-stat-value { @apply text-ink font-bold tabular-nums; }
 .day-stat-value--compact { @apply text-xs font-medium; }
