@@ -1,5 +1,12 @@
 # progethod
 
+## TODO
+
+Blocked until Factorial lets the employee delete a leave once it is sent (today it can't be undone, so test data would stay on Factorial):
+
+- [ ] Finish the Factorial integration for Ferie & Permessi (`/ferie`): create and manage vacation and leave requests on Factorial
+- [ ] Add diagnostic checks that write to Factorial and clean up after: remote check-in, vacation and leave requests
+
 ## Build Setup
 
 ```bash
