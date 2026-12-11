@@ -9,6 +9,14 @@ import {
   DEFAULT_FACTORIAL_REMOTE_LEAVE_TYPE_ID,
   isFactorialRemoteLeaveTypeId,
 } from '~/shared/factorialRemoteLeaveTypes'
+import { format } from 'date-fns'
+import {
+  isValidMonthDay,
+  recordPatronDayChange,
+  sanitizePatronDayHistory,
+  type MonthDay,
+  type PatronDayChange,
+} from '~/utils/patronDay'
 
 /** Allowed duration rounding quanta (minutes) for imported activities; 0 = no rounding. */
 export const DURATION_ROUNDING_OPTIONS = [0, 15, 30] as const
@@ -26,6 +34,7 @@ export const usePreferencesStore = defineStore('preferences', {
     highContrast: false,
     durationRoundingMinutes: 15 as DurationRoundingMinutes,
     factorialCheckInTypeId: DEFAULT_FACTORIAL_REMOTE_LEAVE_TYPE_ID as string,
+    patronDayHistory: [] as PatronDayChange[],
     // A/B week layouts — temporary; remove with components/ab-week-layouts/
     weekLayout: DEFAULT_WEEK_LAYOUT as WeekLayoutKey,
   }),
@@ -54,6 +63,13 @@ export const usePreferencesStore = defineStore('preferences', {
     setFactorialCheckInTypeId(value: string) {
       if (!isFactorialRemoteLeaveTypeId(value)) { return }
       this.factorialCheckInTypeId = value
+    },
+    setPatronDay(value: MonthDay) {
+      if (!isValidMonthDay(value)) { return }
+      this.patronDayHistory = recordPatronDayChange(this.patronDayHistory, value, format(new Date(), 'yyyy-MM-dd'))
+    },
+    setPatronDayHistory(value: unknown) {
+      this.patronDayHistory = sanitizePatronDayHistory(value)
     },
     setWeekLayout(value: WeekLayoutKey) {
       if (!isWeekLayoutKey(value)) { return }

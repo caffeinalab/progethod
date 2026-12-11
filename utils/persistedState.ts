@@ -31,6 +31,7 @@ export type PersistedState = {
     durationRoundingMinutes?: number
     weekLayout?: string
     factorialCheckInTypeId?: string
+    patronDayHistory?: unknown[]
   }
 }
 
@@ -113,6 +114,9 @@ export function hydrateFromPersistedData(data: PersistedState, options: { replac
     }
     if (data.preferences.factorialCheckInTypeId) {
       preferencesStore.setFactorialCheckInTypeId(data.preferences.factorialCheckInTypeId)
+    }
+    if (data.preferences.patronDayHistory !== undefined) {
+      preferencesStore.setPatronDayHistory(data.preferences.patronDayHistory)
     }
   }
 }

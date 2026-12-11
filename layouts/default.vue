@@ -159,6 +159,9 @@
                   </li>
                   <li class="border-t border-stroke-muted my-2" />
                   <li class="py-2">
+                    <PatronDayMenuField @open="openPatronDayModal" />
+                  </li>
+                  <li class="py-2">
                     <MenuSegmentedPicker
                       :label="$t('duration_rounding_label')"
                       :model-value="preferencesStore.durationRoundingMinutes"
@@ -350,6 +353,9 @@
           </li>
           <li class="border-t border-stroke-muted my-2" />
           <li class="py-2">
+            <PatronDayMenuField @open="openPatronDayModal" />
+          </li>
+          <li class="py-2">
             <MenuSegmentedPicker
               :label="$t('duration_rounding_label')"
               :model-value="preferencesStore.durationRoundingMinutes"
@@ -428,6 +434,7 @@
     <AppGuideModal v-model="showGuide" />
     <DiagnosticModal v-model="showDiagnostic" />
     <SessionTokenModal v-model="showTokenModal" />
+    <PatronDayModal v-model="showPatronDayModal" />
 
     <div
       v-if="isRestoring"
@@ -488,6 +495,7 @@ const showStatusDropdown = ref(false)
 const showGuide = ref(false)
 const showDiagnostic = ref(false)
 const showTokenModal = ref(false)
+const showPatronDayModal = ref(false)
 const showMobileMenu = ref(false)
 const isRestoring = ref(false)
 const restoreProgress = ref(0)
@@ -634,6 +642,12 @@ async function restore() {
 
 async function updateProjectsFromApi() {
   await updateApiData()
+}
+
+function openPatronDayModal() {
+  showDropdown.value = false
+  showMobileMenu.value = false
+  showPatronDayModal.value = true
 }
 
 function openTokenModal() {

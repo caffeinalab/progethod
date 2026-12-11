@@ -145,8 +145,7 @@ const trackedHoursLoading = ref(false)
 const showOfficeDaysModal = ref(false)
 const weekVacationHours = ref<VacationHoursEntry[]>([])
 const monthVacationHours = ref<VacationHoursEntry[]>([])
-const holidays = ref<Array<{ date: string; name: string }>>([])
-const holidaysFetchFailed = ref(false)
+const { holidays, fetchFailed: holidaysFetchFailed, fetchHolidays } = useHolidays()
 const focusedDayIndex = ref<number | null>(null)
 const insideDay = ref(false)
 const navigating = ref(false)
@@ -344,14 +343,6 @@ async function fetchVacationHours() {
     monthVacationHours.value = monthEntries
     calendarLeaveByDay.value = leaveHoursMap(monthEntries)
   } catch { /* empty */ }
-}
-
-async function fetchHolidays() {
-  try {
-    const response = await api.$get<{ data: Array<{ date: string; name: string }> }>('holidays')
-    holidays.value = response?.data || []
-    holidaysFetchFailed.value = false
-  } catch { holidays.value = []; holidaysFetchFailed.value = true }
 }
 
 function debouncedRefresh() { setTimeout(() => { fetchTrackedHours(); fetchVacationHours() }, 800) }

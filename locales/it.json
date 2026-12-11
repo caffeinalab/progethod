@@ -417,5 +417,14 @@
     "copied": "Copiato!",
     "all_projects": "Tutti i progetti",
     "all_branches": "Tutti i branch"
+  },
+  "patron_day": {
+    "label": "Santo patrono",
+    "holiday_name": "Santo patrono",
+    "title": "Santo patrono",
+    "description": "Il giorno del patrono conta come festivo. La modifica vale da oggi in poi: i giorni passati restano invariati.",
+    "previous_month": "Mese precedente",
+    "next_month": "Mese successivo",
+    "save": "Salva"
   }
 }

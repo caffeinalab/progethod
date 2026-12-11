@@ -437,7 +437,7 @@ const calendarPanel = ref(null)
 const historyScroll = ref(null)
 const monthOffset = ref(0)
 const plannings = ref([])
-const holidays = ref([])
+const { holidays, fetchHolidays } = useHolidays()
 const exporting = ref(false)
 const exportResult = ref(null)
 const createdDates = ref(new Set())
@@ -859,7 +859,6 @@ async function fetchPlannings() {
   }
 }
 
-async function fetchHolidays() { try { const response = await api.$get('holidays'); holidays.value = response?.data || [] } catch { holidays.value = [] } }
 
 async function fetchRequests() {
   if (!userStore.canMakeRequests) return

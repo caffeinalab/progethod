@@ -89,6 +89,7 @@ export default defineNuxtPlugin(() => {
         durationRoundingMinutes: preferencesStore.durationRoundingMinutes,
         weekLayout: preferencesStore.weekLayout,
         factorialCheckInTypeId: preferencesStore.factorialCheckInTypeId,
+        patronDayHistory: preferencesStore.patronDayHistory,
       },
     }
 
