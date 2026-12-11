@@ -1,35 +1,35 @@
 <!--
-  Brand: CSS 3D matte extruded wordmark (“Progethod”, or “P” when compact).
+  Brand: one CSS 3D block per letter (“Progethod”, or a single “P” block when compact).
 -->
 <template>
   <div
-    class="logo-brand inline-flex items-center justify-center shrink-0 overflow-visible"
+    class="logo-brand"
     role="img"
     :aria-label="ariaLabel"
+    :style="{ fontSize: `${letterSize}px` }"
   >
-    <div
-      class="logo-mark relative inline-flex items-center justify-center"
-      :class="isCompact ? 'is-mark' : 'is-word'"
-      :style="markStyle"
-      aria-hidden="true"
-    >
-      <div ref="sceneRef" class="logo-scene">
-        <div ref="blockRef" class="logo-block">
-          <span
-            v-for="layerIndex in depthLayers"
-            :key="layerIndex"
-            class="logo-layer"
-            :class="{ 'is-face': layerIndex === depthLayers }"
-            :style="{ transform: `translateZ(${layerIndex * layerStep}px)` }"
-          >{{ markText }}</span>
-        </div>
-      </div>
-    </div>
+    <span :key="markText" class="logo-row" aria-hidden="true">
+      <span
+        v-for="(letter, letterIndex) in letters"
+        :key="letterIndex"
+        class="logo-slot"
+        :style="{
+          '--roll-delay': `${letterIndex * rollStaggerMs}ms`,
+          '--entrance-delay': `${letterIndex * entranceStaggerMs}ms`,
+        }"
+      >
+        <LogoBlock>
+          <span class="logo-letter">{{ letter }}</span>
+          <template #top>
+            <span class="logo-letter is-hidden-at-rest">{{ letter }}</span>
+          </template>
+        </LogoBlock>
+      </span>
+    </span>
   </div>
 </template>
 
 <script setup lang="ts">
-import { animate, type JSAnimation } from 'animejs'
 import { useMediaQuery } from '@vueuse/core'
 
 const props = withDefaults(defineProps<{
@@ -48,8 +48,12 @@ const props = withDefaults(defineProps<{
   responsive: true,
 })
 
-const sceneRef = ref<HTMLElement | null>(null)
-const blockRef = ref<HTMLElement | null>(null)
+const rollStaggerMs = 55
+const entranceStaggerMs = 80
+
+/** Tuned so the tilted row stays inside the 64px nav at the default `size`. */
+const wordLetterRatio = 0.5
+const compactLetterRatio = 0.62
 
 const isLgUp = useMediaQuery('(min-width: 1024px)')
 
@@ -61,149 +65,72 @@ const isCompact = computed(() => {
 })
 
 const markText = computed(() => (isCompact.value ? 'P' : 'Progethod'))
+const letters = computed(() => [...markText.value])
 
-/** Slightly smaller than `size` so the tilted extrude stays inside the 64px nav. */
-const fittedSize = computed(() => Math.round(props.size * 0.82))
-
-const depthLayers = 10
-const layerStep = 0.85
-
-const markStyle = computed(() => {
-  const height = fittedSize.value
-  if (isCompact.value) {
-    return {
-      width: `${height}px`,
-      height: `${height}px`,
-      fontSize: `${height}px`,
-    }
-  }
-  const width = Math.round(height * 3.9)
-  return {
-    width: `${width}px`,
-    height: `${height}px`,
-    fontSize: `${height}px`,
-  }
-})
-
-let idleAnimation: JSAnimation | null = null
-let entranceAnimation: JSAnimation | null = null
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined') { return true }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-function pauseAnimations(animations: Array<JSAnimation | null | undefined>) {
-  for (const animation of animations) {
-    animation?.pause()
-  }
-}
-
-function startMarkMotion() {
-  pauseAnimations([idleAnimation, entranceAnimation])
-  idleAnimation = null
-  entranceAnimation = null
-  if (!blockRef.value || !sceneRef.value) { return }
-
-  // Reset idle pose before restarting (compact ↔ full swaps)
-  blockRef.value.style.transform = 'rotateX(-16deg) rotateY(18deg)'
-
-  if (prefersReducedMotion()) {
-    sceneRef.value.style.opacity = '1'
-    return
-  }
-
-  entranceAnimation = animate(sceneRef.value, {
-    opacity: [0, 1],
-    scale: [0.75, 1],
-    duration: 500,
-    ease: 'out(3)',
-  })
-
-  idleAnimation = animate(blockRef.value, {
-    rotateX: [-18, -10, -18],
-    rotateY: [12, 24, 12],
-    duration: 4800,
-    ease: 'inOut(2)',
-    loop: true,
-  })
-}
-
-watch(isCompact, () => {
-  nextTick(() => startMarkMotion())
-})
-
-onMounted(() => {
-  nextTick(() => {
-    startMarkMotion()
-  })
-})
-
-onBeforeUnmount(() => {
-  pauseAnimations([idleAnimation, entranceAnimation])
-})
+const letterSize = computed(
+  () => Math.round(props.size * (isCompact.value ? compactLetterRatio : wordLetterRatio)),
+)
 </script>
 
 <style scoped>
-@reference "~/assets/css/tailwind.css";
-
-.logo-scene {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  perspective: 420px;
+.logo-brand {
+  --edge: 1.05em;
+  --face-width: 0.8em;
+  display: inline-block;
+  flex: none;
+  padding: 0.2em 0.2em 0.1em;
+  perspective: 30em;
 }
 
-.logo-block {
-  position: relative;
-  width: 92%;
-  height: 82%;
+.logo-row {
+  display: inline-flex;
+  gap: 0.07em;
   transform-style: preserve-3d;
-  transform: rotateX(-16deg) rotateY(18deg);
-  will-change: transform;
+  transform: rotateX(-22deg) rotateY(12deg);
 }
 
-.logo-mark.is-mark .logo-block {
-  width: 86%;
-  height: 86%;
+.logo-slot {
+  display: inline-block;
+  transform-style: preserve-3d;
+  animation: logo-roll-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--entrance-delay, 0ms) backwards;
 }
 
-.logo-layer {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 0.46em;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  border-radius: 0.2em;
-  background: color-mix(in oklab, var(--color-accent) 78%, black);
-  color: color-mix(in oklab, var(--color-accent) 40%, black);
-  user-select: none;
-  backface-visibility: hidden;
-  padding: 0 0.22em;
-  white-space: nowrap;
+/* No opacity here: fading a block flattens it to 2D until the fade ends. */
+@keyframes logo-roll-in {
+  from {
+    transform: translateY(0.3em) rotateX(-180deg) scale(0);
+  }
+
+  to {
+    transform: translateY(0) rotateX(0deg) scale(1);
+  }
 }
 
-.logo-mark.is-mark .logo-layer {
-  /* Keep the glyph inside the tile at small sizes (guide modal ~28px). */
-  font-size: 0.72em;
-  letter-spacing: -0.04em;
-  border-radius: 22%;
-  padding: 0;
-  /* Optical center for capital P */
-  padding-bottom: 0.04em;
+.logo-brand:hover {
+  --roll: -90deg;
+  --top-accent-share: 100%;
 }
 
-.logo-layer.is-face {
-  color: var(--color-ink-inverse);
-  background: linear-gradient(155deg, var(--color-accent-hover), var(--color-accent));
-  box-shadow:
-    0 1px 0 color-mix(in oklab, var(--color-ink) 16%, transparent),
-    0 8px 16px color-mix(in oklab, var(--color-accent) 28%, transparent);
+.logo-letter {
+  font-size: 0.8em;
+}
+
+.logo-letter.is-hidden-at-rest {
+  opacity: 0;
+  transition: opacity 300ms ease-out var(--roll-delay, 0ms);
+}
+
+.logo-brand:hover .logo-letter.is-hidden-at-rest {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-slot {
+    animation: none;
+  }
+
+  .logo-letter.is-hidden-at-rest {
+    transition: none;
+  }
 }
 </style>
