@@ -155,74 +155,12 @@
                     <span class="ml-2">{{ $t('update_projects') }}</span>
                   </li>
                   <li class="border-t border-stroke-muted my-2" />
-                  <li class="py-2">
-                    <PatronDayMenuField @open="openPatronDayModal" />
-                  </li>
-                  <li class="py-2">
-                    <MenuSegmentedPicker
-                      :label="$t('duration_rounding_label')"
-                      :model-value="preferencesStore.durationRoundingMinutes"
-                      :options="durationRoundingOptions"
-                      @update:model-value="preferencesStore.setDurationRoundingMinutes"
-                    />
-                  </li>
-                  <li v-if="isFactorialConfigured()" class="py-2">
-                    <MenuSegmentedPicker
-                      :label="$t('factorial.default_type_label')"
-                      :model-value="preferencesStore.factorialCheckInTypeId"
-                      :options="checkInTypeOptions"
-                      @update:model-value="preferencesStore.setFactorialCheckInTypeId"
-                    />
-                  </li>
-                  <!-- A/B week layouts — temporary; remove with components/ab-week-layouts/ -->
-                  <li class="py-2">
-                    <span class="text-xs font-semibold text-ink-faint uppercase tracking-wider">{{ $t('week_layout_label') }}</span>
-                    <div class="grid grid-cols-3 gap-1 mt-1.5">
-                      <button
-                        v-for="option in weekLayoutOptions"
-                        :key="option.value"
-                        type="button"
-                        class="flex items-center justify-center py-1.5 text-xs rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                        :class="preferencesStore.weekLayout === option.value
-                          ? 'bg-accent text-ink-inverse font-semibold'
-                          : 'text-ink-muted hover:text-ink-secondary hover:bg-card-hover'"
-                        @click.stop="preferencesStore.setWeekLayout(option.value)"
-                      >
-                        {{ option.label }}
-                      </button>
-                    </div>
-                  </li>
-                  <li class="py-2">
-                    <span class="text-xs font-semibold text-ink-faint uppercase tracking-wider">{{ $t('theme_label') }}</span>
-                    <div class="flex items-center gap-1 mt-1.5">
-                      <button
-                        v-for="option in themeOptions"
-                        :key="option.value"
-                        class="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                        :class="preferencesStore.theme === option.value
-                          ? 'bg-accent text-ink-inverse font-semibold'
-                          : 'text-ink-muted hover:text-ink-secondary hover:bg-card-hover'"
-                        @click.stop="preferencesStore.setTheme(option.value)"
-                      >
-                        <component :is="option.icon" :size="14" />
-                        {{ option.label }}
-                      </button>
-                    </div>
-                  </li>
                   <li
-                    class="cursor-pointer text-ink-secondary text-sm leading-normal tracking-normal py-2 hover:text-accent-fg flex items-center justify-between focus:text-accent-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
-                    @click.stop="preferencesStore.setHighContrast(!preferencesStore.highContrast)"
+                    class="cursor-pointer text-ink-secondary text-sm leading-normal tracking-normal py-2 hover:text-accent-fg flex items-center focus:text-accent-fg focus:outline-none"
+                    @click="openSettingsModal"
                   >
-                    <span>{{ $t('high_contrast') }}</span>
-                    <ToggleSwitch :model-value="preferencesStore.highContrast" />
-                  </li>
-                  <li class="border-t border-stroke-muted my-2" />
-                  <li
-                    class="cursor-pointer text-ink-secondary text-sm leading-normal tracking-normal py-2 hover:text-accent-fg flex items-center justify-between focus:text-accent-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
-                    @click.stop="preferencesStore.setRequireSubmitConfirmation(!preferencesStore.isConfirmOnSubmitRequired)"
-                  >
-                    <span>{{ $t('require_confirm_on_submit_short') }}</span>
-                    <ToggleSwitch :model-value="preferencesStore.isConfirmOnSubmitRequired" />
+                    <IconSettings :size="20" :stroke-width="1.5" />
+                    <span class="ml-2">{{ $t('settings.menu') }}</span>
                   </li>
                 </ul>
               </Transition>
@@ -346,76 +284,10 @@
             </button>
           </li>
           <li class="border-t border-stroke-muted my-2" />
-          <li class="py-2">
-            <PatronDayMenuField @open="openPatronDayModal" />
-          </li>
-          <li class="py-2">
-            <MenuSegmentedPicker
-              :label="$t('duration_rounding_label')"
-              :model-value="preferencesStore.durationRoundingMinutes"
-              :options="durationRoundingOptions"
-              @update:model-value="preferencesStore.setDurationRoundingMinutes"
-            />
-          </li>
-          <li v-if="isFactorialConfigured()" class="py-2">
-            <MenuSegmentedPicker
-              :label="$t('factorial.default_type_label')"
-              :model-value="preferencesStore.factorialCheckInTypeId"
-              :options="checkInTypeOptions"
-              @update:model-value="preferencesStore.setFactorialCheckInTypeId"
-            />
-          </li>
-          <!-- A/B week layouts — temporary; remove with components/ab-week-layouts/ -->
-          <li class="py-2">
-            <span class="text-xs font-semibold text-ink-faint uppercase tracking-wider">{{ $t('week_layout_label') }}</span>
-            <div class="grid grid-cols-3 gap-1 mt-1.5">
-              <button
-                v-for="option in weekLayoutOptions"
-                :key="option.value"
-                type="button"
-                class="flex items-center justify-center py-1.5 text-xs rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                :class="preferencesStore.weekLayout === option.value
-                  ? 'bg-accent text-ink-inverse font-semibold'
-                  : 'text-ink-muted hover:text-ink-secondary hover:bg-card-hover'"
-                @click.stop="preferencesStore.setWeekLayout(option.value)"
-              >
-                {{ option.label }}
-              </button>
-            </div>
-          </li>
-          <li class="py-2">
-            <span class="text-xs font-semibold text-ink-faint uppercase tracking-wider">{{ $t('theme_label') }}</span>
-            <div class="flex items-center gap-1 mt-1.5">
-              <button
-                v-for="option in themeOptions"
-                :key="option.value"
-                class="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                :class="preferencesStore.theme === option.value
-                  ? 'bg-accent text-ink-inverse font-semibold'
-                  : 'text-ink-muted hover:text-ink-secondary hover:bg-card-hover'"
-                @click.stop="preferencesStore.setTheme(option.value)"
-              >
-                <component :is="option.icon" :size="14" />
-                {{ option.label }}
-              </button>
-            </div>
-          </li>
           <li>
-            <button
-              class="w-full flex items-center justify-between py-2 text-ink-secondary hover:text-accent-fg"
-              @click.stop="preferencesStore.setHighContrast(!preferencesStore.highContrast)"
-            >
-              <span>{{ $t('high_contrast') }}</span>
-              <ToggleSwitch :model-value="preferencesStore.highContrast" />
-            </button>
-          </li>
-          <li>
-            <button
-              class="w-full flex items-center justify-between py-2 text-ink-secondary hover:text-accent-fg"
-              @click.stop="preferencesStore.setRequireSubmitConfirmation(!preferencesStore.isConfirmOnSubmitRequired)"
-            >
-              <span>{{ $t('require_confirm_on_submit_short') }}</span>
-              <ToggleSwitch :model-value="preferencesStore.isConfirmOnSubmitRequired" />
+            <button class="w-full flex items-center gap-2 py-2 text-ink-secondary hover:text-accent-fg" @click="openSettingsModal">
+              <IconSettings :size="20" :stroke-width="1.5" />
+              <span>{{ $t('settings.menu') }}</span>
             </button>
           </li>
         </ul>
@@ -428,7 +300,7 @@
     <AppGuideModal v-model="showGuide" />
     <DiagnosticModal v-model="showDiagnostic" />
     <SessionTokenModal v-model="showTokenModal" />
-    <PatronDayModal v-model="showPatronDayModal" />
+    <SettingsModal v-model="showSettingsModal" />
 
     <div
       v-if="isRestoring"
@@ -457,31 +329,24 @@ import {
   IconCheck,
   IconDatabaseExport,
   IconDatabaseImport,
-  IconDeviceDesktop,
   IconInfoCircle,
   IconKey,
   IconKeyboard,
   IconLoader,
   IconMenu,
-  IconMoon,
   IconPencil,
   IconRefresh,
-  IconSun,
+  IconSettings,
   IconTestPipe,
 } from '@tabler/icons-vue'
 import { getBackupData, getBackupFile, triggerFileDownload, askForBackupFile, restoreBackup } from '~/utils/backupRestore'
 import { copyToClipboard } from '~/utils/clipboard'
 import { updateApiData } from '~/utils/updateApiData'
-import { WEEK_LAYOUT_KEYS, type WeekLayoutKey } from '~/components/ab-week-layouts/types'
-import { DURATION_ROUNDING_OPTIONS } from '~/stores/preferences'
-import { FACTORIAL_REMOTE_LEAVE_TYPES } from '~/shared/factorialRemoteLeaveTypes'
-import { isFactorialConfigured } from '~/utils/factorial'
 
 const { t } = useI18n()
 const route = useRoute()
 const userStore = useUserStore()
 const apiDataStore = useApiDataStore()
-const preferencesStore = usePreferencesStore()
 const eventBus = useEventBus()
 
 const showDropdown = ref(false)
@@ -489,7 +354,7 @@ const showStatusDropdown = ref(false)
 const showGuide = ref(false)
 const showDiagnostic = ref(false)
 const showTokenModal = ref(false)
-const showPatronDayModal = ref(false)
+const showSettingsModal = ref(false)
 const showMobileMenu = ref(false)
 const isRestoring = ref(false)
 const restoreProgress = ref(0)
@@ -572,28 +437,6 @@ const sessionStatusTitle = computed(() => {
   return t('session_active')
 })
 
-const themeOptions = computed(() => [
-  { value: 'auto' as const, label: 'Auto', icon: IconDeviceDesktop },
-  { value: 'light' as const, label: t('theme_light'), icon: IconSun },
-  { value: 'dark' as const, label: t('theme_dark'), icon: IconMoon },
-])
-
-// A/B week layouts — temporary; remove with components/ab-week-layouts/
-const weekLayoutOptions = computed(() =>
-  WEEK_LAYOUT_KEYS.map(key => ({
-    value: key as WeekLayoutKey,
-    label: t(`week_layout_${key}`),
-  })),
-)
-
-const checkInTypeOptions = FACTORIAL_REMOTE_LEAVE_TYPES.map(leaveType => ({ value: leaveType.id, label: leaveType.name }))
-const durationRoundingOptions = computed(() =>
-  DURATION_ROUNDING_OPTIONS.map(minutes => ({
-    value: minutes,
-    label: minutes === 0 ? t('duration_rounding_none') : `${minutes} min`,
-  })),
-)
-
 function backup() {
   triggerFileDownload(getBackupFile(getBackupData()))
 }
@@ -638,10 +481,10 @@ async function updateProjectsFromApi() {
   await updateApiData()
 }
 
-function openPatronDayModal() {
-  showDropdown.value = false
+// The desktop item's click bubbles to the profile toggle, which closes the dropdown.
+function openSettingsModal() {
   showMobileMenu.value = false
-  showPatronDayModal.value = true
+  showSettingsModal.value = true
 }
 
 function openTokenModal() {

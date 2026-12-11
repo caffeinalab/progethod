@@ -427,10 +427,15 @@
   "patron_day": {
     "label": "Santo patrono",
     "holiday_name": "Santo patrono",
-    "title": "Santo patrono",
     "description": "Il giorno del patrono conta come festivo. La modifica vale da oggi in poi: i giorni passati restano invariati.",
     "previous_month": "Mese precedente",
-    "next_month": "Mese successivo",
-    "save": "Salva"
+    "next_month": "Mese successivo"
+  },
+  "settings": {
+    "menu": "Impostazioni",
+    "title": "Impostazioni",
+    "section_timesheet": "Timesheet",
+    "section_calendar": "Calendario",
+    "section_appearance": "Aspetto"
   }
 }
