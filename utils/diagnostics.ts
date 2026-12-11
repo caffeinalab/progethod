@@ -5,6 +5,7 @@
 // upstream breakage (renamed routes, changed payloads) before users notice.
 
 import { addDays, format, getDay, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns'
+import { getFactorialProfile, isFactorialConfigured } from '~/utils/factorial'
 
 export type ShapeSpec = string | { [key: string]: ShapeSpec } | [ShapeSpec]
 
@@ -142,8 +143,21 @@ function extractCreatedRequestId(body: any): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null
 }
 
+// Interactive: may open the Factorial login popup, so it only runs from a click in the modal.
+const factorialProfileCheck: DiagnosticCheck = {
+  id: 'factorial_profile',
+  write: false,
+  async run() {
+    const profile = await getFactorialProfile()
+    if (profile?.employeeId == null) {
+      throw new DiagnosticFailure('Factorial credentials without employee id', [summarizeBody(profile)])
+    }
+  },
+}
+
 export function buildDiagnosticChecks(): DiagnosticCheck[] {
   return [
+    ...(isFactorialConfigured() ? [factorialProfileCheck] : []),
     {
       id: 'me',
       write: false,

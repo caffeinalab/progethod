@@ -103,9 +103,6 @@
                     <IconTestPipe :size="20" :stroke-width="1.5" />
                     <span class="ml-2">{{ $t('diagnostic.run') }}</span>
                   </li>
-                  <li v-if="isFactorialConfigured()">
-                    <FactorialConnectionCheck />
-                  </li>
                 </ul>
               </Transition>
             </div>
@@ -347,9 +344,6 @@
               <IconTestPipe :size="20" :stroke-width="1.5" />
               <span>{{ $t('diagnostic.run') }}</span>
             </button>
-          </li>
-          <li v-if="isFactorialConfigured()">
-            <FactorialConnectionCheck />
           </li>
           <li class="border-t border-stroke-muted my-2" />
           <li class="py-2">
