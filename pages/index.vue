@@ -283,6 +283,10 @@ watch(weekOffset, (value) => {
 const factorialLeaves = useFactorialLeaves()
 // Never opens the Factorial popup on page load: only a connected user gets the week state.
 watch([weekFrom, weekTo], ([from, to]) => { void factorialLeaves.loadRange(from, to) }, { immediate: true })
+// A login from elsewhere (diagnostics, another tab) brings the week state in; refreshes during a load are skipped.
+watch(() => userStore.factorial?.accessToken, (accessToken) => {
+  if (accessToken && ['disconnected', 'error'].includes(factorialLeaves.status.value)) { void factorialLeaves.reload() }
+})
 
 function deactivateNav() { navigating.value = false; insideDay.value = false }
 function activateNav() { navigating.value = true; if (focusedDayIndex.value === null) { focusedDayIndex.value = 0 } }
