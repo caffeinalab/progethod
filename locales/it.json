@@ -418,6 +418,10 @@
     "all_projects": "Tutti i progetti",
     "all_branches": "Tutti i branch"
   },
+  "hours_stepper": {
+    "decrease": "Diminuisci ore",
+    "increase": "Aumenta ore"
+  },
   "patron_day": {
     "label": "Santo patrono",
     "holiday_name": "Santo patrono",
