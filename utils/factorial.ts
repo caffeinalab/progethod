@@ -14,6 +14,7 @@ export interface FactorialLeave {
   startOn: string
   finishOn: string
   halfDay: string | null
+  hours: number | null
   approved: boolean | null
 }
 
@@ -136,10 +137,10 @@ export async function getFactorialLeaves(from: string, to: string, { interactive
   }, interactive)
 }
 
-export async function createFactorialRemoteLeave(date: string, leaveTypeId: string): Promise<FactorialLeave> {
+export async function createFactorialRemoteLeave(date: string, leaveTypeId: string, hours: number): Promise<FactorialLeave> {
   const api = useApi()
   const response = await withFactorialAuth(
-    headers => api.$post<{ data: FactorialLeave }>('factorial-leaves', { date, leaveTypeId }, { headers }),
+    headers => api.$post<{ data: FactorialLeave }>('factorial-leaves', { date, leaveTypeId, hours }, { headers }),
     true,
   )
   return response.data

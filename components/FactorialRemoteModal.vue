@@ -16,6 +16,10 @@
           <dt class="text-ink-muted">{{ $t('factorial.type_label') }}</dt>
           <dd class="font-semibold text-ink">{{ remoteLeave.leaveTypeName || $t('factorial.unknown_type') }}</dd>
         </div>
+        <div v-if="remoteLeave.hours !== null" class="flex items-center justify-between text-sm px-3 py-2 rounded-lg bg-card-hover">
+          <dt class="text-ink-muted">{{ $t('factorial.hours_label') }}</dt>
+          <dd class="font-semibold text-ink">{{ formatDecimalHoursLabel(remoteLeave.hours) }}</dd>
+        </div>
         <div class="flex items-center justify-between text-sm px-3 py-2 rounded-lg bg-card-hover">
           <dt class="text-ink-muted">{{ $t('factorial.status_label') }}</dt>
           <dd class="font-semibold" :class="remoteLeave.approved === null ? 'text-warning-text' : 'text-success-text'">
@@ -32,6 +36,16 @@
       <template v-else>
         <div class="flex justify-center">
           <SegmentedChoice v-model="selectedTypeId" :options="choiceOptions" />
+        </div>
+        <div class="flex justify-center">
+          <HoursStepper
+            v-model="hours"
+            :label="$t('factorial.hours_label')"
+            :min="FACTORIAL_CHECK_IN_MIN_HOURS"
+            :max="FACTORIAL_CHECK_IN_FULL_DAY_HOURS"
+            :step="1"
+            :editable="false"
+          />
         </div>
         <p class="text-xs text-ink-muted text-center">{{ $t('factorial.cannot_undo') }}</p>
       </template>
@@ -61,7 +75,13 @@ import { IconMapPinCheck } from '@tabler/icons-vue'
 import { format as formatDate, parseISO } from 'date-fns'
 import { it } from 'date-fns/locale'
 import { createFactorialRemoteLeave, describeFactorialLeave } from '~/utils/factorial'
-import { FACTORIAL_REMOTE_LEAVE_TYPES } from '~/shared/factorialRemoteLeaveTypes'
+import { formatDecimalHoursLabel } from '~/utils/duration'
+import {
+  FACTORIAL_CHECK_IN_FULL_DAY_HOURS,
+  FACTORIAL_CHECK_IN_MIN_HOURS,
+  FACTORIAL_REMOTE_LEAVE_TYPES,
+  isFactorialCheckInHours,
+} from '~/shared/factorialRemoteLeaveTypes'
 
 const props = defineProps<{
   modelValue: boolean
@@ -77,6 +97,7 @@ const factorialLeaves = useFactorialLeaves()
 const preferencesStore = usePreferencesStore()
 
 const selectedTypeId = ref<string | null>(null)
+const hours = ref(FACTORIAL_CHECK_IN_FULL_DAY_HOURS)
 const isSubmitting = ref(false)
 const submitError = ref<string | null>(null)
 const loadError = ref<string | null>(null)
@@ -87,7 +108,7 @@ const remoteLeave = computed(() => dayLeaves.value.find(leave => factorialLeaves
 const isLoading = computed(() => factorialLeaves.status.value === 'loading')
 const dayLabel = computed(() => formatDate(parseISO(props.day), 'EEEE d MMMM yyyy', { locale: it }))
 const canConfirm = computed(() =>
-  !!selectedTypeId.value && !isSubmitting.value && !isLoading.value && !loadError.value && !dayLeaves.value.length,
+  !!selectedTypeId.value && isFactorialCheckInHours(hours.value) && !isSubmitting.value && !isLoading.value && !loadError.value && !dayLeaves.value.length,
 )
 
 function errorMessage(error: any): string {
@@ -109,7 +130,7 @@ async function confirm() {
   isSubmitting.value = true
   submitError.value = null
   try {
-    const leave = await createFactorialRemoteLeave(props.day, selectedTypeId.value)
+    const leave = await createFactorialRemoteLeave(props.day, selectedTypeId.value, hours.value)
     factorialLeaves.addLeave(props.day, leave)
     close()
   } catch (error) {
@@ -128,6 +149,7 @@ watch(() => props.modelValue, (open) => {
   if (!open) { return }
   submitError.value = null
   selectedTypeId.value = preferencesStore.factorialCheckInTypeId
+  hours.value = FACTORIAL_CHECK_IN_FULL_DAY_HOURS
   void load()
 })
 </script>

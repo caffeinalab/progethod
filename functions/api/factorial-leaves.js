@@ -1,5 +1,9 @@
 import { JSONResponse } from '../utils/response'
-import { isFactorialRemoteLeaveTypeId } from '../../shared/factorialRemoteLeaveTypes.js'
+import {
+  FACTORIAL_CHECK_IN_FULL_DAY_HOURS,
+  isFactorialCheckInHours,
+  isFactorialRemoteLeaveTypeId
+} from '../../shared/factorialRemoteLeaveTypes.js'
 
 const FACTORIAL_API = 'https://api.factorialhr.com/api/2026-10-01/resources'
 
@@ -48,6 +52,7 @@ function normalizeLeave (leave, leaveTypeNames = {}) {
     startOn: leave.start_on,
     finishOn: leave.finish_on ?? leave.start_on,
     halfDay: leave.half_day ?? null,
+    hours: typeof leave.hours_amount_in_cents === 'number' ? leave.hours_amount_in_cents / 100 : null,
     approved: leave.approved ?? null
   }
 }
@@ -102,11 +107,12 @@ export async function onRequestPost ({ request }) {
   const accessToken = request.headers.get('x-factorial-access-token')
   if (!accessToken) { return missingToken() }
 
-  const { date, leaveTypeId } = await request.json()
+  const { date, leaveTypeId, hours = FACTORIAL_CHECK_IN_FULL_DAY_HOURS } = await request.json()
   // Only remote types can be created: the employee cannot delete a leave (permissions.delete: false).
-  if (!DATE_PATTERN.test(date || '') || !isFactorialRemoteLeaveTypeId(leaveTypeId)) {
-    return new JSONResponse({ code: 400, status: 'Bad Request', message: 'Invalid date or leave type' }, { status: 400 })
+  if (!DATE_PATTERN.test(date || '') || !isFactorialRemoteLeaveTypeId(leaveTypeId) || !isFactorialCheckInHours(hours)) {
+    return new JSONResponse({ code: 400, status: 'Bad Request', message: 'Invalid date, leave type or hours' }, { status: 400 })
   }
+  const isFullDay = hours === FACTORIAL_CHECK_IN_FULL_DAY_HOURS
 
   try {
     const client = factorialClient(accessToken)
@@ -122,9 +128,11 @@ export async function onRequestPost ({ request }) {
       employee_id: employeeId,
       leave_type_id: String(leaveTypeId),
       start_on: date,
-      finish_on: date
+      finish_on: date,
+      // A full day keeps the plain day request: hourly amounts may be refused by day-based leave types.
+      ...(isFullDay ? {} : { hours_amount_in_cents: hours * 100 })
     })
-    console.info(`[factorial-leaves] create ${date} type ${leaveTypeId} ok`)
+    console.info(`[factorial-leaves] create ${date} type ${leaveTypeId} ${isFullDay ? 'full day' : `${hours}h`} ok`)
     return new JSONResponse({ data: normalizeLeave(created.data ?? created) }, { status: 201 })
   } catch (error) {
     return errorResponse(error)

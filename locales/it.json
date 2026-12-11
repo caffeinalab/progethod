@@ -28,7 +28,8 @@
     "status_pending": "In attesa di approvazione",
     "close": "Chiudi",
     "type_label": "Tipo",
-    "status_label": "Stato"
+    "status_label": "Stato",
+    "hours_label": "Ore"
   },
   "diagnostic": {
     "run": "Esegui diagnostica",

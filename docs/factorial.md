@@ -62,7 +62,7 @@ A created WFH leave came back with `permissions.delete: false`: the employee may
 
 ## Remote work from Progethod
 
-- Day header "Check-in" badge → modal with the three remote types from `shared/factorialRemoteLeaveTypes.js` (static: the employee-policy `leave_types?employee_id=&reference_date=` call did not return Telelavoro, so it is not used to filter), then `POST timeoff/leaves` for that single day. That policy call is still used to name the week's leaves, since the leaves list may omit `leave_type_name`. The badge then reads "Checked-in" (green).
+- Day header "Check-in" badge → modal with the three remote types from `shared/factorialRemoteLeaveTypes.js` (static: the employee-policy `leave_types?employee_id=&reference_date=` call did not return Telelavoro, so it is not used to filter), then `POST timeoff/leaves` for that single day. The modal also asks the hours (integer 1–8, default 8): a partial day adds `hours_amount_in_cents` (hundredths, 400 = 4h), a full day sends no hours, as the original day-only request did. Whether WFH (day-based, no half days) accepts an hourly amount is not verified yet — leaves cannot be deleted, so it was not tested live; a refusal surfaces as the Factorial error in the modal. That policy call is still used to name the week's leaves, since the leaves list may omit `leave_type_name`. The badge then reads "Checked-in" (green).
 - Day state: `GET timeoff/leaves?employee_ids[]=&from=&to=&approved=true&include_pending=true` for the visible week, shown as a "Factorial" badge in the day header.
 - Office days are not handled (QR clock-in on the shared device).
 
