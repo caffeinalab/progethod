@@ -101,6 +101,8 @@ export interface DiagnosticCheck {
   id: string
   /** Write checks run sequentially after all read checks (which run in parallel). */
   write: boolean
+  /** Wethod notifies the user's manager about leave requests, even test ones deleted right after. */
+  notifiesManager?: boolean
   run: (ctx: DiagnosticContext) => Promise<void>
 }
 
@@ -245,6 +247,7 @@ export function buildDiagnosticChecks(): DiagnosticCheck[] {
     {
       id: 'allocation_create',
       write: true,
+      notifiesManager: true,
       async run(ctx) {
         const listParams = { offset: 0, limit: 100, ownership: 'mine', search: '', order: 'status', sort: 'desc' }
         const listResponse: any = await ctx.api.$get('allocation-request', { params: listParams })
@@ -272,6 +275,7 @@ export function buildDiagnosticChecks(): DiagnosticCheck[] {
     {
       id: 'allocation_update',
       write: true,
+      notifiesManager: true,
       async run(ctx) {
         if (!ctx.cache.createdRequestId) { throw new DiagnosticFailure('skipped: no request was created') }
         const response: any = await ctx.api.$patch(`allocation-request/${ctx.cache.createdRequestId}`, {
@@ -284,6 +288,7 @@ export function buildDiagnosticChecks(): DiagnosticCheck[] {
     {
       id: 'allocation_delete',
       write: true,
+      notifiesManager: true,
       async run(ctx) {
         if (!ctx.cache.createdRequestId) { throw new DiagnosticFailure('skipped: no request was created') }
         const response: any = await ctx.api.$delete(`allocation-request/${ctx.cache.createdRequestId}`)

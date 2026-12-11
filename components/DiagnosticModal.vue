@@ -30,14 +30,23 @@
                 <IconX v-else-if="result.status === 'fail'" :size="16" class="text-danger" />
                 <IconMinus v-else :size="16" class="text-ink-disabled" />
               </span>
-              <span class="text-sm text-ink flex-1 truncate">{{ $t(`diagnostic.checks.${result.check.id}`) }}</span>
+              <span class="text-sm flex-1 truncate" :class="isExcluded(result) ? 'text-ink-muted' : 'text-ink'">{{ $t(`diagnostic.checks.${result.check.id}`) }}</span>
+              <span
+                v-if="result.check.notifiesManager"
+                class="inline-flex shrink-0 text-warning"
+                :title="$t('diagnostic.notifies_manager')"
+                role="img"
+                :aria-label="$t('diagnostic.notifies_manager')"
+              >
+                <IconBellRinging :size="16" />
+              </span>
               <span v-if="result.durationMs !== null" class="text-xs text-ink-faint tabular-nums shrink-0">{{ result.durationMs }}ms</span>
             </button>
             <button
               type="button"
               class="inline-flex items-center justify-center min-w-6 min-h-6 p-1 rounded text-ink-faint hover:text-accent-fg hover:bg-card-hover transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
-              :disabled="running"
-              :title="$t('diagnostic.run_single')"
+              :disabled="running || isExcluded(result)"
+              :title="isExcluded(result) ? $t('diagnostic.notifies_manager') : $t('diagnostic.run_single')"
               :aria-label="$t('diagnostic.run_single')"
               @click="runSingle(result)"
             >
@@ -55,6 +64,21 @@
           </div>
         </li>
       </ul>
+
+      <button
+        type="button"
+        class="w-full flex items-center justify-between gap-3 mt-3 px-2 py-1.5 rounded text-left text-sm text-ink-secondary hover:text-accent-fg disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        role="switch"
+        :aria-checked="includeManagerChecks"
+        :disabled="running"
+        @click="includeManagerChecks = !includeManagerChecks"
+      >
+        <span class="flex items-center gap-2">
+          <IconBellRinging :size="16" class="text-warning shrink-0" />
+          {{ $t('diagnostic.include_manager_checks') }}
+        </span>
+        <ToggleSwitch :model-value="includeManagerChecks" />
+      </button>
 
       <div class="flex items-center justify-between mt-4 pt-4 border-t border-stroke-muted">
         <span
@@ -79,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { IconCheck, IconX, IconMinus, IconPlayerPlay } from '@tabler/icons-vue'
+import { IconBellRinging, IconCheck, IconX, IconMinus, IconPlayerPlay } from '@tabler/icons-vue'
 import { format } from 'date-fns'
 import {
   buildDiagnosticChecks,
@@ -110,18 +134,26 @@ interface CheckResult {
 
 const results = ref<CheckResult[]>([])
 const running = ref(false)
+// Opt-in per modal open: these checks make Wethod notify the user's manager.
+const includeManagerChecks = ref(false)
+
+function isExcluded(result: CheckResult): boolean {
+  return !!result.check.notifiesManager && !includeManagerChecks.value
+}
+
+const includedResults = computed(() => results.value.filter((result) => !isExcluded(result)))
 
 /** One context per modal open: individual runs share the board cache and the created-request id. */
 let sharedCtx: DiagnosticContext | null = null
 
-const finishedCount = computed(() => results.value.filter((result) => result.status === 'ok' || result.status === 'fail').length)
-const failedCount = computed(() => results.value.filter((result) => result.status === 'fail').length)
+const finishedCount = computed(() => includedResults.value.filter((result) => result.status === 'ok' || result.status === 'fail').length)
+const failedCount = computed(() => includedResults.value.filter((result) => result.status === 'fail').length)
 
 const summaryLabel = computed(() => {
   if (running.value) { return t('diagnostic.running') }
   if (finishedCount.value === 0) { return '' }
-  if (failedCount.value === 0) { return t('diagnostic.summary_ok', { count: finishedCount.value, total: results.value.length }) }
-  return t('diagnostic.summary_fail', { failed: failedCount.value, total: results.value.length })
+  if (failedCount.value === 0) { return t('diagnostic.summary_ok', { count: finishedCount.value, total: includedResults.value.length }) }
+  return t('diagnostic.summary_fail', { failed: failedCount.value, total: includedResults.value.length })
 })
 
 const summaryClass = computed(() => {
@@ -136,6 +168,7 @@ watch(() => props.modelValue, (open) => {
 function resetRun() {
   // A run already in progress keeps going in the background so cleanup completes
   sharedCtx = null
+  includeManagerChecks.value = false
   results.value = buildDiagnosticChecks().map((check) => ({
     check,
     status: 'pending',
@@ -180,8 +213,8 @@ async function startRun() {
     result.durationMs = null
     result.expanded = false
   }
-  const readResults = results.value.filter((result) => !result.check.write)
-  const writeResults = results.value.filter((result) => result.check.write)
+  const readResults = includedResults.value.filter((result) => !result.check.write)
+  const writeResults = includedResults.value.filter((result) => result.check.write)
   await Promise.all(readResults.map((result) => runOne(result, ctx)))
   for (const result of writeResults) {
     await runOne(result, ctx)
@@ -191,7 +224,7 @@ async function startRun() {
 
 /** Run a single check on demand. Write checks may depend on earlier ones (e.g. delete needs a created request). */
 async function runSingle(result: CheckResult) {
-  if (running.value) { return }
+  if (running.value || isExcluded(result)) { return }
   running.value = true
   await runOne(result, getCtx())
   running.value = false
