@@ -17,7 +17,6 @@
     "@pinia/nuxt": "^1.0.3",
     "@tabler/icons-vue": "^3.52.0",
     "@vueuse/core": "^15.1.0",
-    "animejs": "^4.5.0",
     "date-fns": "^4.4.0",
     "mitt": "^3.0.1",
     "p-limit": "^7.3.3",
