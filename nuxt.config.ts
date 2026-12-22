@@ -54,7 +54,9 @@ export default defineNuxtConfig({
       short_name: 'Progethod',
     },
     generateSW: {
-      navigateFallback: '/200.html',
+      // Must be a URL as listed in the precache manifest, where the module strips ".html"
+      // ("index.html" becomes "/"); an unlisted one makes sw.js throw on startup.
+      navigateFallback: '/',
       globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
       skipWaiting: true,
       clientsClaim: true,
