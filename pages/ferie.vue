@@ -55,30 +55,28 @@
               @mousedown="onCellMouseDown(cell, $event)"
               @mouseenter="onCellMouseEnter(cell)"
             >
-              <template v-if="cell.dayNumber">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-sm font-semibold text-ink" :class="cell.isToday ? 'text-accent-fg' : ''">{{ cell.dayNumber }}</span>
-                  <button
-                    v-if="(cell.vacation > 0 || cell.leaves > 0) && !cell.isWeekend && !cell.isHoliday"
-                    type="button"
-                    class="gcal-icon inline-flex items-center justify-center min-w-6 min-h-6 rounded hover:opacity-70 transition-opacity disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                    :disabled="createdDates.has(cell.dateKey)"
-                    :title="createdDates.has(cell.dateKey) ? $t('calendar_page.already_added') : $t('calendar_page.add_to_gcal')"
-                    @mousedown.stop
-                    @click.stop="addDayToCalendar(cell)"
-                  >
-                    <IconCheck v-if="createdDates.has(cell.dateKey)" :size="14" class="text-success" />
-                    <icons-google-calendar-icon v-else :size="14" />
-                  </button>
-                </div>
-                <div v-if="cell.isHoliday" class="text-xs font-medium text-ink-faint truncate" :title="cell.holidayName">{{ cell.holidayName }}</div>
-                <div v-if="cell.vacation > 0" class="text-xs font-medium" :class="cell.vacationPending ? 'text-pending-text' : 'text-accent-fg'">
-                  {{ $t('calendar_page.vacation_label') }} {{ formatDecimalHoursLabel(cell.vacation) }}
-                </div>
-                <div v-if="cell.leaves > 0" class="text-xs font-medium mt-0.5" :class="cell.leavesPending ? 'text-pending-text' : 'text-accent-fg'">
-                  {{ $t('calendar_page.leaves_label') }} {{ formatDecimalHoursLabel(cell.leaves) }}
-                </div>
-              </template>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-sm font-semibold" :class="dayLabelClass(cell)">{{ cell.dayLabel }}</span>
+                <button
+                  v-if="(cell.vacation > 0 || cell.leaves > 0) && !cell.isWeekend && !cell.isHoliday && !cell.isOutsideMonth"
+                  type="button"
+                  class="gcal-icon inline-flex items-center justify-center min-w-6 min-h-6 rounded hover:opacity-70 transition-opacity disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  :disabled="createdDates.has(cell.dateKey)"
+                  :title="createdDates.has(cell.dateKey) ? $t('calendar_page.already_added') : $t('calendar_page.add_to_gcal')"
+                  @mousedown.stop
+                  @click.stop="addDayToCalendar(cell)"
+                >
+                  <IconCheck v-if="createdDates.has(cell.dateKey)" :size="14" class="text-success" />
+                  <icons-google-calendar-icon v-else :size="14" />
+                </button>
+              </div>
+              <div v-if="cell.isHoliday" class="text-xs font-medium text-ink-faint truncate" :title="cell.holidayName">{{ cell.holidayName }}</div>
+              <div v-if="cell.vacation > 0" class="text-xs font-medium" :class="cell.vacationPending ? 'text-pending-text' : 'text-accent-fg'">
+                {{ $t('calendar_page.vacation_label') }} {{ formatDecimalHoursLabel(cell.vacation) }}
+              </div>
+              <div v-if="cell.leaves > 0" class="text-xs font-medium mt-0.5" :class="cell.leavesPending ? 'text-pending-text' : 'text-accent-fg'">
+                {{ $t('calendar_page.leaves_label') }} {{ formatDecimalHoursLabel(cell.leaves) }}
+              </div>
             </div>
           </div>
 
@@ -105,6 +103,30 @@
               />
             </div>
           </div>
+
+          <Transition name="bulk-toolbar">
+            <div v-if="hasPendingDaySelection" class="mt-4 pt-4 border-t border-stroke-muted">
+              <div class="flex items-center gap-3 bg-card-hover rounded-lg px-4 py-3">
+                <span class="text-sm font-semibold text-ink flex-1">
+                  {{ $t('calendar_page.day_selection_selected', { count: pendingSelectedDates.size, range: pendingSelectionRangeLabel }, pendingSelectedDates.size) }}
+                </span>
+                <button
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent text-ink-inverse hover:bg-accent-hover transition-colors"
+                  @click="openCreateModal(sortedPendingSelectedDates)"
+                >
+                  {{ $t('calendar_page.day_selection_request') }}
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex items-center justify-center min-w-8 min-h-8 p-1.5 rounded text-ink-faint hover:text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  :title="$t('calendar_page.bulk_cancel')"
+                  @click="clearPendingDaySelection"
+                >
+                  <IconX :size="16" />
+                </button>
+              </div>
+            </div>
+          </Transition>
 
           <Transition name="bulk-toolbar">
             <div v-if="hasBulkSelection" class="mt-4 pt-4 border-t border-stroke-muted">
@@ -418,7 +440,7 @@ import { it } from 'date-fns/locale'
 import { IconChevronLeft, IconChevronRight, IconCheck, IconX } from '@tabler/icons-vue'
 import { createOutOfOfficeEvent } from '~/utils/gCal'
 import { formatDecimalHoursLabel } from '~/utils/duration'
-import { WEEKDAY_HEADERS_IT, buildMonthGridCells } from '~/utils/calendarGrid'
+import { WEEKDAY_HEADERS_IT, buildFullWeekMonthGridCells, getFullWeekGridRange } from '~/utils/calendarGrid'
 import { normalizePlanningsResponse } from '~/utils/plannings'
 
 definePageMeta({ middleware: 'auth' })
@@ -447,6 +469,8 @@ const requestsLoading = ref(false)
 const dragStartDate = ref(null)
 const dragEndDate = ref(null)
 const isDragging = ref(false)
+const isAdditiveDrag = ref(false)
+const pendingSelectedDates = ref(new Set())
 const showRequestModal = ref(false)
 const requestModalMode = ref('create')
 const editingRequest = ref(null)
@@ -492,6 +516,9 @@ const displayedMonth = computed(() => monthOffset.value === 0 ? today.value : ad
 const displayedMonthLabel = computed(() => format(displayedMonth.value, 'MMMM yyyy', { locale: it }))
 const monthFrom = computed(() => format(startOfMonth(displayedMonth.value), 'yyyy-MM-dd'))
 const monthTo = computed(() => format(endOfMonth(displayedMonth.value), 'yyyy-MM-dd'))
+const gridRange = computed(() => getFullWeekGridRange(displayedMonth.value))
+const gridFrom = computed(() => format(gridRange.value.from, 'yyyy-MM-dd'))
+const gridTo = computed(() => format(gridRange.value.to, 'yyyy-MM-dd'))
 const todayStr = computed(() => format(today.value, 'yyyy-MM-dd'))
 const budgetYear = computed(() => new Date().getFullYear())
 
@@ -540,13 +567,13 @@ const selectedDates = computed(() => {
 })
 
 const calendarCells = computed(() => {
-  return buildMonthGridCells(displayedMonth.value).map((cell) => {
-    if (cell.dayNumber === null) return { key: cell.key, dayNumber: null }
+  return buildFullWeekMonthGridCells(displayedMonth.value).map((cell) => {
     const dayData = planningsByDate.value[cell.dateKey] || { vacation: 0, leaves: 0, vacationPending: false, leavesPending: false, requestIds: [] }
     const holidayName = holidaysByDate.value[cell.dateKey]
     return {
       key: cell.key,
-      dayNumber: cell.dayNumber,
+      dayLabel: cell.isOutsideMonth ? format(cell.date, 'd MMM', { locale: it }) : String(cell.dayNumber),
+      isOutsideMonth: cell.isOutsideMonth,
       isWeekend: cell.isWeekend,
       isHoliday: !!holidayName,
       holidayName: holidayName || '',
@@ -564,15 +591,16 @@ const calendarCells = computed(() => {
 const exportableEvents = computed(() => {
   const events = []
   for (const cell of calendarCells.value) {
-    if (!cell.dayNumber || cell.isWeekend || cell.isHoliday) continue
+    if (cell.isOutsideMonth || cell.isWeekend || cell.isHoliday) continue
     if (cell.vacation > 0) events.push({ date: cell.dateKey, dateLabel: format(new Date(cell.dateKey + 'T00:00:00'), 'EEEE d MMMM', { locale: it }), type: 'vacation', typeLabel: $t('calendar_page.vacation_label'), hours: cell.vacation, hoursLabel: formatDecimalHoursLabel(cell.vacation), pending: cell.vacationPending })
     if (cell.leaves > 0) events.push({ date: cell.dateKey, dateLabel: format(new Date(cell.dateKey + 'T00:00:00'), 'EEEE d MMMM', { locale: it }), type: 'leaves', typeLabel: $t('calendar_page.leaves_label'), hours: cell.leaves, hoursLabel: formatDecimalHoursLabel(cell.leaves), pending: cell.leavesPending })
   }
   return events
 })
 
-const monthVacationTotal = computed(() => { let total = 0; for (const day of Object.values(planningsByDate.value)) total += day.vacation; return formatDecimalHoursLabel(total) })
-const monthLeavesTotal = computed(() => { let total = 0; for (const day of Object.values(planningsByDate.value)) total += day.leaves; return formatDecimalHoursLabel(total) })
+const monthPlanningDays = computed(() => Object.entries(planningsByDate.value).filter(([dateKey]) => dateKey >= monthFrom.value && dateKey <= monthTo.value).map(([, day]) => day))
+const monthVacationTotal = computed(() => formatDecimalHoursLabel(monthPlanningDays.value.reduce((total, day) => total + day.vacation, 0)))
+const monthLeavesTotal = computed(() => formatDecimalHoursLabel(monthPlanningDays.value.reduce((total, day) => total + day.leaves, 0)))
 const currentTimePick = computed(() => timePickEvents.value[timePickIndex.value] || null)
 
 const upcomingRequests = computed(() => {
@@ -587,6 +615,14 @@ const pastRequests = computed(() => filteredPastRequests.value.slice(0, pastVisi
 const hasMorePast = computed(() => pastVisibleCount.value < filteredPastRequests.value.length)
 const pastByMonth = computed(() => groupByMonth(pastRequests.value))
 
+const hasPendingDaySelection = computed(() => pendingSelectedDates.value.size > 0)
+const sortedPendingSelectedDates = computed(() => [...pendingSelectedDates.value].sort())
+const pendingSelectionRangeLabel = computed(() => {
+  const dates = sortedPendingSelectedDates.value
+  if (dates.length === 0) return ''
+  const firstLabel = formatDateChip(dates[0])
+  return dates.length === 1 ? firstLabel : `${firstLabel} – ${formatDateChip(dates[dates.length - 1])}`
+})
 const hasBulkSelection = computed(() => bulkSelectedRequestIds.value.size > 0)
 const bulkSelectedRequests = computed(() => allRequests.value.filter((request) => bulkSelectedRequestIds.value.has(request.id)))
 const bulkSelectedDates = computed(() => {
@@ -623,10 +659,11 @@ watch(showTimePickModal, (visible) => { if (!visible) timePickSingleCell.value =
 const hasOpenModal = useHasOpenModal()
 
 function onBulkEscKey(event) {
-  if (event.key === 'Escape' && hasBulkSelection.value && !hasOpenModal.value) {
-    event.preventDefault()
-    clearBulkSelection()
-  }
+  if (event.key !== 'Escape' || hasOpenModal.value) return
+  if (!hasBulkSelection.value && !hasPendingDaySelection.value) return
+  event.preventDefault()
+  clearBulkSelection()
+  clearPendingDaySelection()
 }
 
 onMounted(() => { fetchPlannings(); fetchRequests(); fetchHolidays(); fetchTimeOff(); nextTick(() => measureCalendar()); document.addEventListener('keydown', onBulkEscKey) })
@@ -666,25 +703,34 @@ function remainingClass(remainingHours) { const val = Number(remainingHours); if
 
 function formatDateChip(dateStr) { return format(new Date(dateStr + 'T00:00:00'), 'EEE d MMM', { locale: it }) }
 
+function dayLabelClass(cell) {
+  if (cell.isOutsideMonth) return 'text-ink-faint capitalize'
+  return cell.isToday ? 'text-accent-fg' : 'text-ink'
+}
+
 function cellClasses(cell) {
-  if (!cell.dayNumber) return 'border-transparent'
   if (cell.isWeekend || cell.isHoliday) return 'border-transparent bg-card-dim text-ink-disabled'
   // ring-inset keeps multi-day selection outlines inside the cell (no gap overlap)
   if (bulkSelectedDates.value.has(cell.dateKey)) return 'ring-2 ring-inset ring-ink border-ink bg-card cursor-pointer bulk-selected-cell'
-  if (selectedDates.value.has(cell.dateKey)) return 'ring-2 ring-inset ring-accent border-accent bg-accent-soft cursor-pointer'
+  if (selectedDates.value.has(cell.dateKey) || pendingSelectedDates.value.has(cell.dateKey)) return 'ring-2 ring-inset ring-accent border-accent bg-accent-soft cursor-pointer'
   const hasAny = cell.vacation > 0 || cell.leaves > 0
-  if (!hasAny) return cell.isToday ? 'border-accent bg-card cursor-pointer' : 'border-stroke-muted bg-card cursor-pointer hover:bg-card-hover'
+  if (!hasAny) {
+    if (cell.isOutsideMonth) return 'border-dashed border-stroke-muted bg-card cursor-pointer hover:bg-card-hover'
+    return cell.isToday ? 'border-accent bg-card cursor-pointer' : 'border-stroke-muted bg-card cursor-pointer hover:bg-card-hover'
+  }
   const anyPending = (cell.vacation > 0 && cell.vacationPending) || (cell.leaves > 0 && cell.leavesPending)
   // Approved leave uses accent (not teal/vacation) so it doesn't read as "success"
   return anyPending ? 'border-2 border-pending bg-pending-soft cursor-pointer' : 'border-accent bg-accent-soft cursor-pointer'
 }
 
 function onCellMouseDown(cell, event) {
-  if (!cell.dayNumber || cell.isWeekend || cell.isHoliday) return
+  if (cell.isWeekend || cell.isHoliday) return
   const dayData = planningsByDate.value[cell.dateKey]
   const hasAllocation = dayData && (dayData.vacation > 0 || dayData.leaves > 0)
-  if ((event.ctrlKey || event.metaKey) && hasAllocation && dayData.requestIds?.length) {
+  const isMultiSelectClick = event.ctrlKey || event.metaKey
+  if (isMultiSelectClick && hasAllocation && dayData.requestIds?.length) {
     event.preventDefault()
+    clearPendingDaySelection()
     const next = new Set(bulkSelectedRequestIds.value)
     for (const requestId of dayData.requestIds) {
       if (next.has(requestId)) next.delete(requestId)
@@ -694,13 +740,15 @@ function onCellMouseDown(cell, event) {
     return
   }
   event.preventDefault()
+  isAdditiveDrag.value = isMultiSelectClick
+  if (isAdditiveDrag.value) clearBulkSelection()
   isDragging.value = true
   dragStartDate.value = cell.dateKey
   dragEndDate.value = cell.dateKey
   document.addEventListener('mouseup', onDocumentMouseUp)
 }
 
-function onCellMouseEnter(cell) { if (isDragging.value && cell.dayNumber) dragEndDate.value = cell.dateKey }
+function onCellMouseEnter(cell) { if (isDragging.value) dragEndDate.value = cell.dateKey }
 
 function onDocumentMouseUp() {
   document.removeEventListener('mouseup', onDocumentMouseUp)
@@ -710,13 +758,23 @@ function onDocumentMouseUp() {
   dragStartDate.value = null
   dragEndDate.value = null
   if (dates.length === 0) return
+  const emptyDates = dates.filter((d) => { const dd = planningsByDate.value[d]; return !dd || (dd.vacation === 0 && dd.leaves === 0) })
+  if (isAdditiveDrag.value) { togglePendingDates(emptyDates); return }
   if (dates.length === 1) {
     const dayData = planningsByDate.value[dates[0]]
     if (dayData && (dayData.vacation > 0 || dayData.leaves > 0)) { openEditModal(dates[0], dayData); return }
   }
-  const emptyDates = dates.filter((d) => { const dd = planningsByDate.value[d]; return !dd || (dd.vacation === 0 && dd.leaves === 0) })
-  if (emptyDates.length > 0) openCreateModal(emptyDates)
+  if (emptyDates.length > 0) openCreateModal([...new Set([...pendingSelectedDates.value, ...emptyDates])].sort())
 }
+
+function togglePendingDates(dates) {
+  const next = new Set(pendingSelectedDates.value)
+  if (dates.length === 1 && next.has(dates[0])) next.delete(dates[0])
+  else for (const dateKey of dates) next.add(dateKey)
+  pendingSelectedDates.value = next
+}
+
+function clearPendingDaySelection() { pendingSelectedDates.value = new Set() }
 
 function openCreateModal(dates) { requestModalMode.value = 'create'; editingRequest.value = null; modalProjectId.value = VACATION_PROJECT_ID; modalHoursPerDay.value = 8; modalCustomHours.value = null; modalNotes.value = ''; modalDates.value = dates; requestError.value = null; showRequestModal.value = true }
 function openEditModal(dateKey, dayData) { const requestIds = dayData.requestIds || []; if (!requestIds.length) return; const request = allRequests.value.find((r) => requestIds.includes(r.id)); if (request) openEditFromRequest(request) }
@@ -730,6 +788,7 @@ async function submitRequest() {
   try {
     if (requestModalMode.value === 'create') {
       await api.$post('allocation-request', { notes: modalNotes.value, days: modalDates.value.map((d) => ({ date: d, hours: modalHoursPerDay.value })), project: modalProjectId.value })
+      clearPendingDaySelection()
     } else {
       await api.$patch(`allocation-request/${editingRequest.value.id}`, { notes: modalNotes.value, project: modalProjectId.value })
     }
@@ -832,7 +891,7 @@ async function refreshData() { pastVisibleCount.value = 10; await Promise.all([f
 async function fetchPlannings() {
   if (!userStore.canMakeRequests) return
   try {
-    const params = { from: monthFrom.value, to: monthTo.value }
+    const params = { from: gridFrom.value, to: gridTo.value }
     const employeeId = Number(userStore.info?.employee_id) || null
     // Wethod ignores person_id today; sent anyway in case they start honoring it
     if (employeeId) params.person_id = employeeId

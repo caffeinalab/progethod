@@ -328,7 +328,9 @@
     "bulk_edit_saving": "Salvataggio {current}/{total}...",
     "bulk_delete_confirm": "Eliminare {count} richieste selezionate?",
     "bulk_deleting": "Eliminazione {current}/{total}...",
-    "bulk_hint": "{key}+Click per selezionare più richieste"
+    "bulk_hint": "{key}+Click per selezionare più richieste, o più giorni liberi anche su mesi diversi",
+    "day_selection_selected": "{count} giorno selezionato ({range}) | {count} giorni selezionati ({range})",
+    "day_selection_request": "Richiedi"
   },
   "guide_button": "Guida",
   "keyboard_shortcuts_button": "Scorciatoie Tastiera",
