@@ -122,9 +122,8 @@ function ringStyle(status: WeekDayStatus, index: number) {
 }
 
 function primaryHours(status: WeekDayStatus) {
-  if (status.leaveHours >= 8) { return status.leaveHoursLabel }
-  if (status.holidayName) { return '8h' }
-  return status.localHoursLabel
+  if (status.holidayName && status.leaveHours < 8) { return '8h' }
+  return status.totalHoursLabel
 }
 
 function sideLabel(status: WeekDayStatus) {

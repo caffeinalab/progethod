@@ -18,8 +18,8 @@ export interface WeekDayStatus {
   isWeekend: boolean
   isPast: boolean
   localMinutes: number
-  localHoursLabel: string
   localHoursDecimal: number
+  totalHoursLabel: string
   wethodHours: number
   wethodHoursLabel: string
   leaveHours: number
@@ -106,8 +106,8 @@ export function buildWeekDayStatus(options: {
     isWeekend,
     isPast,
     localMinutes,
-    localHoursLabel: formatDurationLabel(localMinutes),
     localHoursDecimal,
+    totalHoursLabel: formatDurationLabel(localMinutes + leaveHours * 60),
     wethodHours: effectiveWethod,
     wethodHoursLabel: formatDecimalHoursLabel(effectiveWethod),
     leaveHours,

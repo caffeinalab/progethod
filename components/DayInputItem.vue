@@ -180,7 +180,7 @@ const effectiveTrackedHours = computed(() => effectiveWethodHours({
   holidayHours: holidayHoursValue.value,
 }))
 
-const formattedTotalHours = computed(() => formatDurationLabel(totalDuration.value))
+const formattedTotalHours = computed(() => formatDurationLabel(totalDuration.value + (props.leaveHours || 0) * 60))
 const formattedTrackedHours = computed(() => formatDecimalHoursLabel(effectiveTrackedHours.value))
 const formattedLeaveHours = computed(() => formatDecimalHoursLabel(props.leaveHours || 0))
 
