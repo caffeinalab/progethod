@@ -57,6 +57,9 @@ export default defineNuxtConfig({
       // Must be a URL as listed in the precache manifest, where the module strips ".html"
       // ("index.html" becomes "/"); an unlisted one makes sw.js throw on startup.
       navigateFallback: '/',
+      // OAuth callbacks are static pages outside the SPA: with a query string they miss the
+      // precache, so without this the fallback serves the app shell and the router shows a 404.
+      navigateFallbackDenylist: [/^\/[a-z]+-callback(\.html)?(\?|$)/],
       globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
       skipWaiting: true,
       clientsClaim: true,
