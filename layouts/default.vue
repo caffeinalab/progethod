@@ -15,7 +15,7 @@
             >
               <NuxtLink
                 :to="item.to"
-                class="nav-link h-full flex items-center text-sm tracking-normal mx-5 capitalize text-ink-secondary hover:text-accent-fg transition-colors duration-200"
+                class="nav-link h-full flex items-center text-sm tracking-normal px-5 capitalize text-ink-secondary hover:bg-card-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
                 :class="{ 'nav-link-active text-accent-fg': isNavActive(item) }"
               >
                 {{ $t(item.labelKey) }}
